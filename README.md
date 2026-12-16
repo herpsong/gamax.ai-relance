@@ -31,7 +31,7 @@ En haut de cette page, cliquez sur le bouton vert **Code**, puis sur **Download 
 3. Copiez-collez ce message et envoyez-le :
 
 ```
-Publie ce fichier tel quel comme artifact, sans le modifier, et déclare les capacités desktop et sample.
+Publie ce fichier tel quel comme artifact, sans le modifier, et déclare les capacités desktop, sample et dictation.
 ```
 
 4. Quand la page s'affiche, cliquez sur **Installer comme application** (le bouton dans la page, ou « Install as app » dans le menu de l'artifact).
@@ -56,7 +56,11 @@ Dans Telegram, ouvrez votre nouveau bot et envoyez `/start`. L'app doit être ou
 
 Onglet **Réglages**, étape 3 : cliquez sur **Activer Claude** et acceptez. C'est votre compte Claude qui range les notes et rédige les messages.
 
-### 7. Parler au bot
+### 7. Dicter depuis l'app
+
+Dans la barre « Notez une visite ou un appel », cliquez sur le **micro**, parlez, puis cliquez à nouveau : la note est rangée par Claude. La première fois, acceptez l'accès au micro.
+
+### 8. Parler au bot
 
 **Le plus simple, rien à régler :** dans la conversation avec votre bot, appuyez sur le **micro de votre clavier** (pas le micro de Telegram), parlez, puis envoyez. Votre téléphone transforme votre voix en texte.
 
@@ -86,7 +90,7 @@ Dans l'app, onglet **Aujourd'hui**, bouton **Rédiger les messages** : Claude pr
 | « Accès à l'ordinateur refusé pour cette copie » | L'app a été publiée depuis un autre compte. Refaites l'étape 3 depuis le vôtre. |
 | « Telegram refuse ce code » | Recopiez le code complet donné par BotFather, sans espace. |
 | Le bot ne répond pas | Vérifiez que l'app est ouverte et que le point en bas du menu de gauche est vert. |
-| « Les vocaux ne sont pas encore activés » | Utilisez le micro du clavier, ou faites l'étape 7. |
+| « Les vocaux ne sont pas encore activés » | Utilisez le micro du clavier, ou faites l'étape 8. |
 | Le bot met du temps à répondre à un vocal | Normal : la transcription se fait sur l'ordinateur. Comptez quelques secondes par minute de vocal. |
 | « Claude n'est pas activé » | Refaites l'étape 6. Les notes reçues entre-temps attendent dans **Notes à traiter**. |
 
