@@ -258,7 +258,7 @@ async function onMsg(m){
  if(t.startsWith('/')){await say(/^\/(jour|aujourd)/.test(t)?digestText():t.startsWith('/start')?'Déjà relié.':'Commande disponible : /jour');return}
  let txt=t||m.caption||'';const v=m.voice||m.audio;let src='texte';
  if(v){if(!C.voice){await say('Vocal reçu, mais les vocaux ne sont pas encore activés. Deux solutions :\n• appuyez sur le micro de votre clavier (pas celui de Telegram), parlez, puis envoyez : ça marche déjà ;\n• ou dans l\'app, Réglages, bouton « Activer les vocaux ».');return}
-  txt=await transcribe(v.file_id);src='vocal'}
+  txt=await transcribe(v.file_id);src='vocal';await say('Entendu : « '+txt+' »')}
  if(!txt.trim())return;
  try{await say(await capture(txt,src))}catch(e){D.inbox.push({id:uid(),date:today(),texte:txt,source:src});await save();render();await say('Je n\'ai pas pu ranger cette note ('+(e.message||e.code)+'). Elle est gardée dans l\'app : onglet Aujourd\'hui, « Notes à traiter ».\n\nTexte compris :\n'+txt.slice(0,1500))}
 }
@@ -346,7 +346,8 @@ Contacts existants : ${JSON.stringify(D.contacts.map(c=>({id:c.id,nom:c.nom,tel:
 1. Si la note concerne un contact existant (même nom, même téléphone ou même email), mets son id dans contact.id, sinon null.
 2. Dates de relance : si l'agent en donne une (« jeudi », « dans 3 jours », « fin du mois »), convertis-la en AAAA-MM-JJ, toujours après aujourd'hui, et ne mets que celle-là. Sinon, cadence : acheteur après visite J+1, J+4, J+10 ; vendeur après estimation ou rendez-vous J+2, J+15, J+30 ; autre J+3, J+10. Évite le dimanche (décale au lundi).
 3. "sms" : premier SMS de relance, court, chaleureux, vouvoiement, sans signature, qui reprend un détail concret de la note.
-Réponds uniquement avec ce JSON (chaîne vide si inconnu) :
+4. Même si la note est courte, floue ou mal transcrite (c'est souvent une dictée vocale), réponds quand même avec ce JSON en devinant au mieux ; si aucun nom n'est cité, mets « Contact à préciser ».
+Réponds uniquement avec ce JSON (chaîne vide si inconnu), sans texte autour :
 {"contact":{"id":null,"nom":"","tel":"","email":"","type":"acheteur|vendeur|bailleur|locataire|autre","projet":"","budget":"","secteur":"","criteres":"","statut":"chaud|tiede|froid"},"note":{"resume":"","bien":"","objection":""},"relances":[{"date":"AAAA-MM-JJ","canal":"appel|sms|email","objet":""}],"sms":""}`;
  const r=await askJ(prompt);
  const k=r.contact||{};let c=D.contacts.find(x=>x.id===k.id);const created=!c;
