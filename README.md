@@ -58,7 +58,7 @@ Onglet **Réglages**, étape 3 : cliquez sur **Activer Claude** et acceptez. C'e
 
 ### 7. Dicter depuis l'app
 
-Dans la barre « Notez une visite ou un appel », cliquez sur le **micro**, parlez, puis cliquez à nouveau : la note est rangée par Claude. La première fois, acceptez l'accès au micro.
+Dans la barre « Notez une visite ou un appel », cliquez sur le **micro**, parlez, puis cliquez sur **OK** : Claude analyse la note, met à jour le contact et les relances, et la ligne se vide. La première fois, acceptez l'accès au micro.
 
 ### 8. Parler au bot
 
