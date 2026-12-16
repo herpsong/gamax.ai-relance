@@ -260,7 +260,7 @@ async function onMsg(m){
  if(v){if(!C.voice){await say('Vocal reçu, mais les vocaux ne sont pas encore activés. Deux solutions :\n• appuyez sur le micro de votre clavier (pas celui de Telegram), parlez, puis envoyez : ça marche déjà ;\n• ou dans l\'app, Réglages, bouton « Activer les vocaux ».');return}
   txt=await transcribe(v.file_id);src='vocal'}
  if(!txt.trim())return;
- await say(await capture(txt,src));
+ try{await say(await capture(txt,src))}catch(e){D.inbox.push({id:uid(),date:today(),texte:txt,source:src});await save();render();await say('Je n\'ai pas pu ranger cette note ('+(e.message||e.code)+'). Elle est gardée dans l\'app : onglet Aujourd\'hui, « Notes à traiter ».\n\nTexte compris :\n'+txt.slice(0,1500))}
 }
 
 /* ---------- vocaux : Whisper sur l'ordinateur ---------- */
@@ -329,6 +329,15 @@ async function activateVoice(btn){
 
 /* ---------- Claude ---------- */
 function hist(c){return D.notes.filter(n=>n.contactId===c.id).sort((a,b)=>a.date<b.date?-1:1).map(n=>`${n.date} (${n.source}) : ${n.resume}${n.bien?' | bien : '+n.bien:''}${n.objection?' | objection : '+n.objection:''}`).join('\n')||'aucun'}
+const parseJ=t=>{t=String(t||'').trim();const f=t.match(/```(?:json)?\s*([\s\S]*?)```/i);if(f)t=f[1].trim();try{return JSON.parse(t)}catch{}const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a>=0&&b>a){try{return JSON.parse(t.slice(a,b+1))}catch{}}return undefined};
+async function askJ(prompt){
+ const full=prompt+'\n\nIMPORTANT : ta réponse commence par { et finit par }, sans aucun texte avant ou après, sans bloc de code.';
+ const r=await sample(full,{modelTier:'default',cache:false});
+ let v=parseJ(r.text);if(v&&typeof v==='object')return v;
+ const r2=await sample([{role:'user',content:full},{role:'assistant',content:r.text||'(vide)'},{role:'user',content:'Ta réponse n\'était pas un JSON valide. Renvoie uniquement l\'objet JSON demandé, rien d\'autre.'}],{modelTier:'default',cache:false});
+ v=parseJ(r2.text);if(v&&typeof v==='object')return v;
+ throw{code:'invalid_json',message:'réponse de Claude illisible'};
+}
 async function capture(text,source){
  if(!sample){D.inbox.push({id:uid(),date:today(),texte:text,source});await save();render();return 'Note gardée dans l\'app : Claude n\'est pas activé. Ouvrez l\'app, onglet Réglages, bouton « Activer Claude ».'}
  const prompt=`Tu es l'assistant de relance d'un agent immobilier en France. Aujourd'hui : ${today()} (${pd(today()).toLocaleDateString('fr-FR',{weekday:'long'})}).
@@ -339,7 +348,7 @@ Contacts existants : ${JSON.stringify(D.contacts.map(c=>({id:c.id,nom:c.nom,tel:
 3. "sms" : premier SMS de relance, court, chaleureux, vouvoiement, sans signature, qui reprend un détail concret de la note.
 Réponds uniquement avec ce JSON (chaîne vide si inconnu) :
 {"contact":{"id":null,"nom":"","tel":"","email":"","type":"acheteur|vendeur|bailleur|locataire|autre","projet":"","budget":"","secteur":"","criteres":"","statut":"chaud|tiede|froid"},"note":{"resume":"","bien":"","objection":""},"relances":[{"date":"AAAA-MM-JJ","canal":"appel|sms|email","objet":""}],"sms":""}`;
- const r=await sample.json(prompt,{modelTier:'default'});
+ const r=await askJ(prompt);
  const k=r.contact||{};let c=D.contacts.find(x=>x.id===k.id);const created=!c;
  if(!c){c={id:uid(),cree:today()};D.contacts.push(c)}
  for(const f of['nom','tel','email','type','projet','budget','secteur','criteres','statut'])if(k[f])c[f]=String(k[f]);
@@ -360,12 +369,12 @@ async function drafts(rid){
  if(!sample){toast('Activez Claude dans Réglages');return}
  busy.add(rid);render();
  try{
-  const r=await sample.json(`Tu rédiges une relance pour un agent immobilier en France. Aujourd'hui : ${today()}.
+  const r=await askJ(`Tu rédiges une relance pour un agent immobilier en France. Aujourd'hui : ${today()}.
 Contact : ${JSON.stringify({nom:c.nom,type:c.type,projet:c.projet,budget:c.budget,secteur:c.secteur,criteres:c.criteres,statut:c.statut})}
 Historique :\n${hist(c)}
 Objet de la relance : ${rl.objet} (canal prévu : ${rl.canal})
 Ton : professionnel et chaleureux, vouvoiement, concret, reprend les visites et objections passées, finit par une question simple. Pas de signature, pas de crochets.
-Réponds uniquement en JSON : {"sms":"(moins de 300 caractères)","email_objet":"","email":"(5 à 8 lignes)","appel":["point 1","point 2","point 3"]}`,{modelTier:'default'});
+Réponds uniquement en JSON : {"sms":"(moins de 300 caractères)","email_objet":"","email":"(5 à 8 lignes)","appel":["point 1","point 2","point 3"]}`);
   rl.drafts=r;await save();
  }catch(e){toast(e.code==='not_granted'?'Claude n\'est pas autorisé : Réglages, Activer Claude':'Claude : '+(e.message||e.code))}
  busy.delete(rid);render();
