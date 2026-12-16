@@ -60,6 +60,8 @@ Onglet **Réglages**, étape 3 : cliquez sur **Activer Claude** et acceptez. C'e
 
 Dans la barre « Notez une visite ou un appel », cliquez sur le **micro**, parlez, puis cliquez sur **OK** : Claude analyse la note, met à jour le contact et les relances, et la ligne se vide. La première fois, acceptez l'accès au micro.
 
+Dans l'app installée, le micro utilise le moteur de transcription de l'ordinateur : activez d'abord les vocaux (étape 8, Réglages, étape 4).
+
 ### 8. Parler au bot
 
 **Le plus simple, rien à régler :** dans la conversation avec votre bot, appuyez sur le **micro de votre clavier** (pas le micro de Telegram), parlez, puis envoyez. Votre téléphone transforme votre voix en texte.
