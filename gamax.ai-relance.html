@@ -67,6 +67,7 @@ aside::before{content:"";position:absolute;inset:-40% -60% auto auto;width:360px
 .cb button{white-space:nowrap;display:flex;gap:8px;align-items:center}
 [hidden]{display:none!important}
 .cb .mic{width:44px;min-height:44px;padding:0;justify-content:center;color:var(--blue);border-radius:12px}
+.cb .mic.off{opacity:.45}
 .cb .mic.on{background:var(--hot);border-color:var(--hot);color:#fff;animation:pulse 1.3s infinite}
 @keyframes pulse{from{box-shadow:0 0 0 0 rgba(255,90,54,.55)}to{box-shadow:0 0 0 14px rgba(255,90,54,0)}}
 .cb.busy::before{opacity:1;animation-duration:1.2s}
@@ -78,7 +79,7 @@ main{max-width:1280px;margin:auto;padding:24px 28px 60px}
 </style>
 <div class="top"><div><h1 id="hello">Bonjour</h1><div id="dte"></div></div></div>
 <div id="gate"></div>
-<form class="cap" id="cap"><div class="cb" id="cbx"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0046ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><input id="capt" autocomplete="off" placeholder="Notez une visite ou un appel : « Visite T3 Gambetta avec M. Dupont, trouve cher, budget 250k, rappeler jeudi »"><button type="button" class="mic" id="mic" hidden aria-label="Dicter une note"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg></button><button class="p" id="capb">OK</button></div></form>
+<form class="cap" id="cap"><div class="cb" id="cbx"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0046ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><input id="capt" autocomplete="off" placeholder="Notez une visite ou un appel : « Visite T3 Gambetta avec M. Dupont, trouve cher, budget 250k, rappeler jeudi »"><button type="button" class="mic" id="mic" aria-label="Dicter une note"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg></button><button class="p" id="capb">OK</button></div></form>
 <main><section id="v"></section></main>
 </div>
 </div>
@@ -505,7 +506,7 @@ document.addEventListener('click',async e=>{
   case'delc':{const c=D.contacts.find(x=>x.id===openC);if(!c._del){c._del=1;return render()}D.contacts=D.contacts.filter(x=>x.id!==c.id);D.relances=D.relances.filter(r=>r.contactId!==c.id);D.notes=D.notes.filter(n=>n.contactId!==c.id);await save();return go('contacts')}
   case'savetok':{const t=$('#tok').value.trim();if(!/^\d+:[\w-]+$/.test(t))return toast('Ce code ne ressemble pas à un code BotFather');C.token=t;C.offset=0;await saveC();const r=await tg('getMe',{});if(r.ok){toast('Bot @'+r.result.username+' prêt. Envoyez-lui /start.');status('ok','Bot prêt','Envoyez /start au bot')}else{toast('Telegram refuse ce code');status('err','Code refusé','Vérifiez le code BotFather')}return render()}
   case'voiceon':return activateVoice(b);
-  case'mic':{if(!dict)return;
+  case'mic':{if(!dict){toast(live?'Micro indisponible dans cette fenêtre. Dictez depuis Telegram (micro du clavier ou vocal), ou ouvrez l\'app à côté d\'une conversation Claude.':'Micro indisponible ici : utilisez la dictée de votre clavier ou Telegram.');return}
    if(!listen){micBase=$('#capt').value.trim();micFinal='';listen=true;dict.start().catch(err=>{listen=false;micUI();toast(err?.code==='not_granted'?'Micro refusé : vous pouvez toujours écrire':'Micro indisponible')});micUI()}
    else $('#cap').requestSubmit();
    return}
@@ -541,7 +542,7 @@ async function goLive(){
 let dict=null,listen=false,stopping=false,micBase='',micFinal='';const PH=$('#capt').placeholder;
 function micUI(){const m=$('#mic');m.classList.toggle('on',listen);m.setAttribute('aria-label',listen?'Arrêter et ranger la note':'Dicter une note');$('#capt').placeholder=listen?'Je vous écoute… puis cliquez sur OK':PH}
 const join=(...a)=>a.filter(Boolean).join(' ');
-claude.use('dictation').then(d=>{if(!d)return;dict=d;$('#mic').hidden=false;
+claude.use('dictation').then(d=>{if(!d){$('#mic').classList.add('off');return}dict=d;
  d.onPartial(({text})=>{if(listen)$('#capt').value=join(micBase,micFinal,text)});
  d.onFinal(({text})=>{if(!listen&&!stopping)return;micFinal=join(micFinal,text);$('#capt').value=join(micBase,micFinal)});
  d.onState(({state})=>{if(state!=='listening'&&listen){listen=false;micUI()}});
