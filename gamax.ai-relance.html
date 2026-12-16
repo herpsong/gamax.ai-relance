@@ -216,7 +216,7 @@ function seed(){const t=today();const c=[
  {id:uid(),contactId:'ex1',date:addDays(t,4),canal:'sms',objet:'Nouvelle annonce dans le secteur',statut:'a_faire'},
  {id:uid(),contactId:'ex4',date:addDays(t,5),canal:'appel',objet:'Préparer le compromis',statut:'a_faire'},
  {id:uid(),contactId:'ex2',date:addDays(t,-4),canal:'email',objet:'Envoyer l\'avis de valeur',statut:'faite'}],
- inbox:[],meta:{}}}
+ inbox:[],confirm:[],meta:{}}}
 
 /* ---------- stockage ---------- */
 async function load(){
@@ -225,7 +225,7 @@ async function load(){
  for(const[f,set]of[['data.json',v=>D=v],['config.json',v=>C=v]]){const p=base+SEP+f;
   if(await desk.fs.exists(p)){try{set(JSON.parse(await desk.fs.readFile(p,'utf8')))}catch(e){toast('Fichier '+f+' illisible : '+e.message)}}}
  if(!D){D=seed();await save()}
- for(const k of['contacts','notes','relances','inbox'])D[k]??=[];D.meta??={};
+ for(const k of['contacts','notes','relances','inbox','confirm'])D[k]??=[];D.meta??={};
 }
 async function save(){if(!live)return;const p=base+SEP+'data.json';try{await desk.fs.writeFile(p+'.tmp',JSON.stringify(D,null,1),'utf8');await desk.fs.rename(p+'.tmp',p)}catch(e){toast('Sauvegarde impossible : '+e.message)}}
 async function saveC(){if(live)await desk.fs.writeFile(base+SEP+'config.json',JSON.stringify(C,null,1),'utf8').catch(e=>toast(e.message))}
@@ -261,6 +261,7 @@ async function onMsg(m){
  if(v){if(!C.voice){await say('Vocal reçu, mais les vocaux ne sont pas encore activés. Deux solutions :\n• appuyez sur le micro de votre clavier (pas celui de Telegram), parlez, puis envoyez : ça marche déjà ;\n• ou dans l\'app, Réglages, bouton « Activer les vocaux ».');return}
   txt=await transcribe(v.file_id);src='vocal';await say('Entendu : « '+txt+' »')}
  if(!txt.trim())return;
+ if(C.ask){const ans=await answerAsk(txt);if(ans){await say(ans);return}}
  try{await say(await capture(txt,src))}catch(e){D.inbox.push({id:uid(),date:today(),texte:txt,source:src});await save();render();await say('Je n\'ai pas pu ranger cette note ('+(e.message||e.code)+'). Elle est gardée dans l\'app : onglet Aujourd\'hui, « Notes à traiter ».\n\nTexte compris :\n'+txt.slice(0,1500))}
 }
 
@@ -384,32 +385,64 @@ async function askJ(prompt){
  v=parseJ(r2.text);if(v&&typeof v==='object')return v;
  throw{code:'invalid_json',message:'réponse de Claude illisible'};
 }
-async function capture(text,source){
+const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/^(m|mme|mr|mlle|monsieur|madame)\.?\s+/,'').trim();
+async function askConfirm(text,source,cands,why){
+ const cf={id:uid(),date:today(),texte:text,source,cands:cands.filter(id=>D.contacts.some(c=>c.id===id)).slice(0,3),why:why||''};
+ D.confirm.push(cf);C.ask=cf.id;await saveC();await save();render();
+ const l=cf.cands.map((id,i)=>`${i+1}. ${cOf(id).nom}`).join('\n');
+ return cf.cands.length?`Je ne suis pas sûr du client. Est-ce :\n${l}\n\nRépondez par le numéro (ou « oui »), « nouveau » pour créer un nouveau contact, ou « non » pour annuler.`
+  :`Je ne trouve pas ce client dans vos contacts. Répondez « nouveau » pour le créer, donnez son nom exact, ou « non » pour annuler.`;
+}
+async function capture(text,source,opt={}){
  if(!sample){D.inbox.push({id:uid(),date:today(),texte:text,source});await save();render();return 'Note gardée dans l\'app : Claude n\'est pas activé. Ouvrez l\'app, onglet Réglages, bouton « Activer Claude ».'}
+ const forced=opt.forceId?`\nL'agent a confirmé que la note concerne le contact id "${opt.forceId}" : action "maj" avec cet id.`:opt.forceCreate?`\nL'agent a confirmé qu'il s'agit d'un NOUVEAU contact : action "creer".`:'';
  const prompt=`Tu es l'assistant de relance d'un agent immobilier en France. Aujourd'hui : ${today()} (${pd(today()).toLocaleDateString('fr-FR',{weekday:'long'})}).
-Note de l'agent (${source}) : """${text}"""
-Contacts existants : ${JSON.stringify(D.contacts.map(c=>({id:c.id,nom:c.nom,tel:c.tel,email:c.email})))}
-1. Si la note concerne un contact existant (même nom, même téléphone ou même email), mets son id dans contact.id, sinon null.
-2. Dates de relance : si l'agent en donne une (« jeudi », « dans 3 jours », « fin du mois »), convertis-la en AAAA-MM-JJ, toujours après aujourd'hui, et ne mets que celle-là. Sinon, cadence : acheteur après visite J+1, J+4, J+10 ; vendeur après estimation ou rendez-vous J+2, J+15, J+30 ; autre J+3, J+10. Évite le dimanche (décale au lundi).
-3. "sms" : premier SMS de relance, court, chaleureux, vouvoiement, sans signature, qui reprend un détail concret de la note.
-4. Même si la note est courte, floue ou mal transcrite (c'est souvent une dictée vocale), réponds quand même avec ce JSON en devinant au mieux ; si aucun nom n'est cité, mets « Contact à préciser ».
-Réponds uniquement avec ce JSON (chaîne vide si inconnu), sans texte autour :
-{"contact":{"id":null,"nom":"","tel":"","email":"","type":"acheteur|vendeur|bailleur|locataire|autre","projet":"","budget":"","secteur":"","criteres":"","statut":"chaud|tiede|froid"},"note":{"resume":"","bien":"","objection":""},"relances":[{"date":"AAAA-MM-JJ","canal":"appel|sms|email","objet":""}],"sms":""}`;
- const r=await askJ(prompt);
- const k=r.contact||{};let c=D.contacts.find(x=>x.id===k.id);const created=!c;
- if(!c){c={id:uid(),cree:today()};D.contacts.push(c)}
- for(const f of['nom','tel','email','type','projet','budget','secteur','criteres','statut'])if(k[f])c[f]=String(k[f]);
- c.nom||='Contact sans nom';
+Note de l'agent (${source}${source==='vocal'?', dictée vocale : les noms propres peuvent être mal orthographiés':''}) : """${text}"""
+Contacts existants : ${JSON.stringify(D.contacts.map(c=>({id:c.id,nom:c.nom,tel:c.tel,email:c.email,projet:c.projet})))}${forced}
+Règles strictes, n'invente jamais rien :
+A. "ignorer" si la note ne contient aucune information exploitable sur un client (pas de client identifiable, ni visite, appel, besoin ou relance). Dans ce cas, rien d'autre.
+B. "creer" UNIQUEMENT si l'agent demande explicitement de créer ou d'ajouter un nouveau client ou contact (« nouveau client », « crée le contact », « ajoute … dans mes contacts »).
+C. Sinon, le client existe déjà dans les contacts : "maj" avec contact.id = l'id du contact existant qui correspond, en tolérant une orthographe approchée, SEULEMENT si tu es sûr qu'il n'y a qu'un candidat plausible.
+D. En cas de doute (plusieurs contacts proches, ou aucun assez proche) : "question", avec "candidats" = les ids des contacts les plus proches (3 maximum, liste vide si aucun).
+E. Ne remplis que les champs du contact dits explicitement dans la note ; laisse les autres vides. Pour "maj", laisse contact.nom vide.
+F. Relances : si l'agent donne une date (« jeudi », « dans 3 jours »), convertis-la en AAAA-MM-JJ après aujourd'hui et ne mets que celle-là. S'il décrit une visite, un appel ou un rendez-vous sans date, applique la cadence : acheteur après visite J+1, J+4, J+10 ; vendeur après estimation ou rendez-vous J+2, J+15, J+30 ; autre J+3, J+10 (pas le dimanche, décale au lundi). Sinon, aucune relance (liste vide).
+G. "sms" : seulement s'il y a des relances, un premier SMS court, chaleureux, vouvoiement, sans signature, qui reprend un détail concret de la note.
+Réponds uniquement avec ce JSON, sans texte autour :
+{"action":"maj|creer|question|ignorer","candidats":[],"contact":{"id":null,"nom":"","tel":"","email":"","type":"","projet":"","budget":"","secteur":"","criteres":"","statut":""},"note":{"resume":"","bien":"","objection":""},"relances":[{"date":"AAAA-MM-JJ","canal":"appel|sms|email","objet":""}],"sms":""}`;
+ const r=await askJ(prompt);const k=r.contact||{};let act=String(r.action||'').toLowerCase();
+ if(opt.forceId){act='maj';k.id=opt.forceId}else if(opt.forceCreate)act='creer';
+ if(act==='ignorer')return 'Je n\'ai rien trouvé à ranger dans cette note, donc je n\'ai rien modifié. Citez le client concerné, ou dites « nouveau client … » pour en créer un.';
+ let c=null;
+ if(act==='maj'){c=D.contacts.find(x=>x.id===k.id);if(!c)act='question'}
+ if(act==='creer'&&!String(k.nom||'').trim())return 'Je n\'ai pas compris le nom du nouveau client, donc je n\'ai rien créé. Redites la note avec son nom, par exemple « nouveau client Paul Martin, … ».';
+ if(act==='question'||(act!=='maj'&&act!=='creer'))return askConfirm(text,source,Array.isArray(r.candidats)?r.candidats:[]);
+ const created=act==='creer';
+ if(created){c={id:uid(),cree:today(),nom:String(k.nom).trim()};D.contacts.push(c)}
+ for(const f of['tel','email','type','projet','budget','secteur','criteres','statut'])if(k[f])c[f]=String(k[f]);
  D.notes.push({id:uid(),contactId:c.id,date:today(),source,texte:text,resume:r.note?.resume||text,bien:r.note?.bien||'',objection:r.note?.objection||''});
- let rel=(r.relances||[]).filter(x=>isDate(x.date)&&x.date>=today());
- if(!rel.length)rel=[{date:addDays(today(),3),canal:'appel',objet:'Faire le point'}];
- const old=D.relances.filter(x=>x.contactId===c.id&&x.statut==='a_faire').length;
- D.relances=D.relances.filter(x=>!(x.contactId===c.id&&x.statut==='a_faire'));
- rel.forEach((x,i)=>D.relances.push({id:uid(),contactId:c.id,date:x.date,canal:['appel','sms','email'].includes(x.canal)?x.canal:'appel',objet:x.objet||'Relance',statut:'a_faire',drafts:i===0&&r.sms?{sms:r.sms}:null}));
+ const rel=(r.relances||[]).filter(x=>isDate(x.date)&&x.date>=today());
+ let old=0;
+ if(rel.length){old=D.relances.filter(x=>x.contactId===c.id&&x.statut==='a_faire').length;D.relances=D.relances.filter(x=>!(x.contactId===c.id&&x.statut==='a_faire'));
+  rel.forEach((x,i)=>D.relances.push({id:uid(),contactId:c.id,date:x.date,canal:['appel','sms','email'].includes(x.canal)?x.canal:'appel',objet:x.objet||'Relance',statut:'a_faire',drafts:i===0&&r.sms?{sms:r.sms}:null}))}
  await save();render();
- desk?.notification?.show({body:`${c.nom} : ${rel.length} relance(s) planifiée(s)`}).catch(()=>{});
- const f=rel[0];
- return `${c.nom} ${created?'ajouté':'mis à jour'}.\n${r.note?.resume||''}\n\nRelances : ${rel.map(x=>fmt(x.date)+' ('+x.canal+')').join(', ')}${old&&!created?'\n(les relances prévues avant ont été remplacées)':''}\nProchaine : ${f.objet}${r.sms?'\n\nSMS proposé :\n'+r.sms:''}`;
+ desk?.notification?.show({body:`${c.nom} : ${created?'nouveau contact':'fiche mise à jour'}`}).catch(()=>{});
+ return `${c.nom} ${created?'ajouté aux contacts':'mis à jour'}.\n${r.note?.resume||''}${rel.length?`\n\nRelances : ${rel.map(x=>fmt(x.date)+' ('+x.canal+')').join(', ')}${old?'\n(les relances prévues avant ont été remplacées)':''}\nProchaine : ${rel[0].objet}`:'\n\nAucune nouvelle relance : les relances prévues sont inchangées.'}${r.sms&&rel.length?'\n\nSMS proposé :\n'+r.sms:''}`;
+}
+async function resolveConfirm(cf,choice){
+ D.confirm=D.confirm.filter(x=>x.id!==cf.id);if(C.ask===cf.id){C.ask=null;await saveC()}await save();
+ if(choice==='non'){render();return 'D\'accord, note ignorée.'}
+ return capture(cf.texte,cf.source,choice==='nouveau'?{forceCreate:true}:{forceId:choice});
+}
+async function answerAsk(reply){
+ const cf=D.confirm.find(x=>x.id===C.ask);if(!cf){C.ask=null;return null}
+ const r=norm(reply).replace(/[.!?]+$/,'');
+ if(/^(non|annule|annuler|stop|laisse|rien)\b/.test(r))return resolveConfirm(cf,'non');
+ if(/^(nouveau|nouvelle|cree|creer|crée|ajoute)\b/.test(r))return resolveConfirm(cf,'nouveau');
+ const n=parseInt(r,10);if(n>=1&&n<=cf.cands.length&&/^\d+$/.test(r))return resolveConfirm(cf,cf.cands[n-1]);
+ if(/^(oui|ok|yes|exact|c'est ca|c'est ça|voila)\b/.test(r)&&cf.cands.length===1)return resolveConfirm(cf,cf.cands[0]);
+ const hit=D.contacts.filter(c=>{const a=norm(c.nom);return a&&(a===r||(r.length>=3&&(a.includes(r)||r.includes(a))))});
+ if(hit.length===1&&r.split(/\s+/).length<=4)return resolveConfirm(cf,hit[0].id);
+ C.ask=null;await saveC();return null;
 }
 async function drafts(rid){
  const rl=D.relances.find(x=>x.id===rid),c=D.contacts.find(x=>x.id===rl.contactId);
@@ -445,7 +478,7 @@ async function digestCheck(){
 /* ---------- vues ---------- */
 const tabs=[['jour','Aujourd\'hui'],['cal','Agenda'],['contacts','Contacts'],['reglages','Réglages']];
 function nav(){
- const n=pending().filter(r=>r.date<=today()).length+D.inbox.length;
+ const n=pending().filter(r=>r.date<=today()).length+D.inbox.length+D.confirm.length;
  $('#nav').innerHTML='<div id="ind"></div>'+tabs.map(([k,l])=>`<button role="tab" data-v="${k}" aria-selected="${view===k}">${ic(k,20)}<span>${l}</span>${k==='jour'&&n?`<span class="bd">${n}</span>`:''}</button>`).join('');
  const a=$(`#nav [data-v="${view}"]`),ind=$('#ind');if(a&&ind){ind.style.transition='none';ind.style.transform=`translateY(${prevY}px)`;ind.style.height=a.offsetHeight+'px';ind.offsetWidth;ind.style.transition='';ind.style.transform=`translateY(${a.offsetTop}px)`;prevY=a.offsetTop}
 }
@@ -469,6 +502,7 @@ function vJour(){
  <div class="kpi" ${A()}><span class="m">7 prochains jours</span><span class="num" data-n="${next.length}">${next.length}</span><span class="m">planifiées</span></div>
  <div class="kpi" ${A()}><span class="m">Faites</span><span class="num" data-n="${done}">${done}</span><span class="m">depuis le début</span></div></div>
  <div class="cols"><div><h2 ${A()}>Aujourd'hui <span class="c">${now.length}</span></h2>${now.map(card).join('')||`<div class="empty" ${A()}>Rien pour aujourd'hui. Envoyez un vocal au bot après votre prochaine visite.</div>`}
+ ${D.confirm.length?`<h2 style="margin-top:26px" ${A()}>À confirmer <span class="c">${D.confirm.length}</span></h2>${D.confirm.map(f=>`<div class="card" ${A()}><div class="m">${esc(fmt(f.date))} · ${esc(f.source)} · ${f.cands.length?'De quel client s\'agit-il ?':'Client introuvable dans vos contacts'}</div><div>« ${esc(f.texte)} »</div><div class="row">${f.cands.map(id=>`<button class="p" data-cf="${f.id}" data-cc="${esc(id)}">${esc(cOf(id).nom)}</button>`).join('')}<button data-cf="${f.id}" data-cc="nouveau">Nouveau contact</button><button class="gh" data-cf="${f.id}" data-cc="non">Ignorer</button></div></div>`).join('')}`:''}
  ${D.inbox.length?`<h2 style="margin-top:26px" ${A()}>Notes à traiter <span class="c">${D.inbox.length}</span></h2>${D.inbox.map(n=>`<div class="card" ${A()}><div>${esc(n.texte)}</div><div class="row"><button class="p" data-inbox="${n.id}">Traiter avec Claude</button><button data-inboxdel="${n.id}">Supprimer</button></div></div>`).join('')}`:''}
  <h2 style="margin-top:26px" ${A()}>Cette semaine <span class="c">${next.length}</span></h2>${next.map(card).join('')||`<div class="empty" ${A()}>Rien de prévu.</div>`}</div>
  <div class="side"><div class="box" ${A()}><h3>Contacts chauds sans relance</h3>${chauds.map(c=>`<button class="mini" data-open="${c.id}">${av(c)}<span>${esc(c.nom)}</span></button>`).join('')||'<p class="m">Aucun. Tout le monde est suivi.</p>'}</div>
@@ -545,6 +579,7 @@ document.addEventListener('click',async e=>{
  if(d.mo){if(d.mo==='0')month=today().slice(0,7);else{const[y,m]=month.split('-').map(Number);month=ymd(new Date(y,m-1+Number(d.mo),1)).slice(0,7)}lastView='';return render()}
  if(d.clearex){const ids=D.contacts.filter(c=>c.ex).map(c=>c.id);D.contacts=D.contacts.filter(c=>!c.ex);D.notes=D.notes.filter(n=>!ids.includes(n.contactId));D.relances=D.relances.filter(r=>!ids.includes(r.contactId));await save();lastView='';render();return}
  if(d.inbox){const n=D.inbox.find(x=>x.id===d.inbox);b.disabled=true;try{const msg=await capture(n.texte,n.source);D.inbox=D.inbox.filter(x=>x.id!==n.id);await save();render();toast(msg.split('\n')[0])}catch(err){b.disabled=false;toast('Claude : '+(err.message||err.code))}return}
+ if(d.cf){const cf=D.confirm.find(x=>x.id===d.cf);if(!cf)return;b.disabled=true;try{const msg=await resolveConfirm(cf,d.cc);render();toast(msg.split('\n')[0])}catch(err){D.confirm.push(cf);await save();render();toast('Claude : '+(err.message||err.code))}return}
  if(d.inboxdel){D.inbox=D.inbox.filter(x=>x.id!==d.inboxdel);await save();render();return}
  switch(b.id){
   case'back':return go('contacts');

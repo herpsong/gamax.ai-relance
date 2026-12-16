@@ -70,6 +70,11 @@ Dans l'app installée, le micro utilise le moteur de transcription de l'ordinate
 
 ## Utilisation
 
+**Les règles de l'assistant, pour éviter toute erreur :**
+- Il ne crée un contact **que si vous le demandez** : « nouveau client Paul Martin, … ».
+- Sinon, il cherche le client dans vos contacts, même mal orthographié par la dictée. S'il hésite, il vous demande : « Est-ce bien M. Dupont ? ». Répondez par le numéro, « oui », « nouveau » ou « non ». Dans l'app, la question apparaît aussi dans **À confirmer**.
+- Si la note ne contient rien d'utile, il ne touche à rien.
+
 Après une visite ou un appel, envoyez un vocal ou un texte au bot :
 
 > « Visite du T3 rue Gambetta avec M. Dupont, 06 12 34 56 78. Il aime la luminosité mais trouve le prix élevé, budget 250 000 maximum, il veut un extérieur. Rappelle-le jeudi. »
