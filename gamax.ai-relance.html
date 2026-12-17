@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GAMAX Relances</title>
-<meta name="claude:search" content="Application de bureau de suivi des relances pour agents immobiliers. On dicte une note vocale ou écrite sur Telegram après une visite, l'app range le contact, planifie les relances dans un agenda semaine et mois, et rédige SMS, email et script d'appel. Menu latéral bleu nuit, accents bleu électrique, animations douces, façon logiciel SaaS moderne.">
+<meta name="claude:search" content="Application de bureau de suivi des relances pour agents immobiliers. On dicte une note vocale ou écrite sur Telegram après une visite, l'app range le contact, planifie les relances dans un agenda semaine et mois, et rédige SMS, email et script d'appel. Un panneau d'agent IA à droite affiche la conversation avec l'assistant, comme sur Telegram. Menu latéral bleu nuit, accents bleu électrique, animations douces, façon logiciel SaaS moderne.">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access", "notifications"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -26,7 +26,7 @@ a{color:var(--blue)}.m{color:var(--mute);font-size:13.5px}svg{flex:none}
 </head>
 <body>
 <style>
-.app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+.app{display:grid;grid-template-columns:248px minmax(0,1fr) 360px;min-height:100vh}
 aside{position:sticky;top:0;height:100vh;background:linear-gradient(170deg,#0b1633 0%,#0a2259 70%,#0b2f8a 130%);color:#fff;display:flex;flex-direction:column;padding:22px 14px;overflow:hidden;isolation:isolate}
 aside::before{content:"";position:absolute;inset:-40% -60% auto auto;width:360px;height:360px;background:radial-gradient(circle,rgba(0,70,255,.55),transparent 65%);z-index:-1;animation:drift 14s ease-in-out infinite alternate}
 @keyframes drift{to{transform:translate(-120px,260px)}}
@@ -49,7 +49,54 @@ aside::before{content:"";position:absolute;inset:-40% -60% auto auto;width:360px
 .cta{font-size:12px;color:#9fb6ff;padding:0 6px}
 @media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)}aside{position:fixed;inset:auto 0 0 0;height:auto;flex-direction:row;padding:6px;z-index:5}.logo,.bot,#ind{display:none}#nav{grid-auto-flow:column;width:100%}#nav button{flex-direction:column;gap:2px;font-size:11px;padding:8px 4px;justify-content:center}#nav button[aria-selected=true]{background:rgba(255,255,255,.12)}#nav .bd{position:absolute;top:2px;right:18%;margin:0}body{padding-bottom:70px}}
 </style>
-<div class="app">
+<style>
+.ag{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;background:var(--card);border-left:1px solid var(--rule)}
+.agh{display:flex;gap:12px;align-items:center;padding:18px 16px;border-bottom:1px solid var(--rule)}
+.agav{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#0046ff,#7a5cff);display:grid;place-items:center;box-shadow:0 8px 22px -8px #0046ff;position:relative;flex:none}
+.agav::after{content:"";position:absolute;inset:-4px;border-radius:17px;border:2px solid #5b8dff;opacity:0;animation:ping 2.6s infinite}
+.agh b{font:600 16px Sora;display:block}.agh span{font-size:12.5px;color:var(--mute);display:flex;gap:7px;align-items:center}
+.agh .dot{width:8px;height:8px;flex:none}
+.agx{margin-left:auto;width:40px;padding:0;font-size:22px;line-height:1}
+.agk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px 16px;border-bottom:1px solid var(--rule)}
+.agk div{background:var(--soft);border-radius:12px;padding:8px 10px;font-size:11.5px;color:var(--mute);line-height:1.25}.agk b{display:block;font:600 19px Sora;color:var(--ink);margin-bottom:2px}
+.agf{flex:1;overflow-y:auto;padding:14px 14px 8px;display:flex;flex-direction:column;gap:9px;background:light-dark(#eef2f9,#081126)}
+.dsep{align-self:center;font-size:11.5px;color:var(--mute);background:var(--card);border:1px solid var(--rule);border-radius:20px;padding:2px 10px;margin:6px 0 2px}
+.bu{max-width:86%;padding:9px 12px;border-radius:16px;font-size:13.5px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.bu.nw{animation:up .4s both}
+.bu.me{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:5px}
+.bu.ia{align-self:flex-start;background:var(--card);border:1px solid var(--rule);border-bottom-left-radius:5px;box-shadow:var(--sh)}
+.bu small{display:flex;gap:5px;align-items:center;font-size:11px;opacity:.72;margin-top:5px}.bu.me small{justify-content:flex-end}
+.wave{display:flex;gap:2px;align-items:center;height:18px;margin-bottom:6px}.wave i{width:3px;border-radius:2px;background:currentColor;opacity:.7}
+.typing{display:flex;gap:4px;padding:13px 14px}.typing span{width:7px;height:7px;border-radius:50%;background:var(--mute);animation:bl 1s infinite alternate}.typing span:nth-child(2){animation-delay:.2s}.typing span:nth-child(3){animation-delay:.4s}
+@keyframes bl{from{opacity:.25;transform:translateY(0)}to{opacity:1;transform:translateY(-3px)}}
+.agi{display:flex;gap:8px;padding:12px;border-top:1px solid var(--rule)}.agi input{border-radius:12px}.agi button{width:44px;min-height:44px;padding:0;display:grid;place-items:center;flex:none}
+.agm{color:var(--blue)}.agm.off{opacity:.45}.agm.on{background:var(--hot);border-color:var(--hot);color:#fff;animation:pulse 1.3s infinite}
+.orb{--s:34px;width:var(--s);height:var(--s);position:relative;flex:none;transform-style:preserve-3d;perspective:400px;display:block}
+.orb.big{--s:72px;margin:-4px 2px -4px -2px}
+.orb i{position:absolute;display:block}
+.orb .core{inset:20%;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff 0 5%,#cfe0ff 11%,#6f97ff 26%,#2f5bff 46%,#3b1fb8 72%,#120a46 100%);box-shadow:inset -5px -7px 12px rgba(10,4,50,.55),inset 3px 4px 8px rgba(255,255,255,.35),0 0 calc(var(--s)*.35) rgba(70,110,255,.75);animation:breathe 3.2s ease-in-out infinite}
+.orb .core::after{content:"";position:absolute;inset:14% 40% 58% 18%;border-radius:50%;background:rgba(255,255,255,.55);filter:blur(2px);transform:rotate(-30deg)}
+.orb .glow{inset:-18%;border-radius:50%;background:radial-gradient(circle,rgba(91,141,255,.45),rgba(122,92,255,.18) 45%,transparent 70%);animation:breathe 3.2s ease-in-out infinite}
+.orb .ring{inset:2%;border-radius:50%;border:1.5px solid rgba(150,180,255,.85);box-shadow:0 0 6px rgba(120,150,255,.6),inset 0 0 6px rgba(120,150,255,.4);transform-style:preserve-3d}
+.orb .ring::before{content:"";position:absolute;top:-3px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#fff;box-shadow:0 0 8px 2px #8fb0ff}
+.orb .r1{animation:o1 5.5s linear infinite}.orb .r2{inset:8%;border-color:rgba(170,140,255,.8);animation:o2 7s linear infinite}.orb .r3{inset:-4%;border-color:rgba(120,200,255,.55);animation:o3 9s linear infinite}
+@keyframes o1{from{transform:rotateX(72deg) rotateY(0) rotateZ(0)}to{transform:rotateX(72deg) rotateY(0) rotateZ(360deg)}}
+@keyframes o2{from{transform:rotateY(68deg) rotateX(20deg) rotateZ(0)}to{transform:rotateY(68deg) rotateX(20deg) rotateZ(-360deg)}}
+@keyframes o3{from{transform:rotateX(50deg) rotateY(-45deg) rotateZ(0)}to{transform:rotateX(50deg) rotateY(-45deg) rotateZ(360deg)}}
+@keyframes breathe{50%{transform:scale(1.06);filter:brightness(1.15)}}
+.ag.think .orb .core,.ag.think .orb .glow{animation-duration:.9s}.ag.think .orb .ring{animation-duration:1.6s}
+.ag.hear .orb .core{background:radial-gradient(circle at 34% 28%,#fff 0 5%,#ffd9cf 11%,#ff8a66 28%,#ff5a36 50%,#a3203a 78%,#3a0a1a 100%);animation-duration:.7s}
+.ag.pop .orb.big{animation:pop .9s cubic-bezier(.2,1.4,.3,1) both}
+@keyframes pop{0%{transform:scale(.2) rotateY(-180deg);opacity:0}60%{opacity:1}100%{transform:none}}
+.agh{padding:14px 16px}
+.agb .orb{--s:34px}
+.agb{display:none;align-items:center;gap:8px;position:fixed;right:20px;bottom:20px;z-index:7;min-height:48px;padding:0 18px 0 8px;border:0;border-radius:30px;background:linear-gradient(135deg,#0046ff,#7a5cff);color:#fff;font-weight:600;box-shadow:0 12px 28px -10px #0046ff;animation:up .35s both}
+.agb:hover{background:linear-gradient(135deg,#1f5cff,#8a70ff)}.agb .agav{width:34px;height:34px;border-radius:50%;box-shadow:none}
+@media(min-width:1280px){.app.agoff{grid-template-columns:248px minmax(0,1fr)}.app.agoff .ag{display:none}.app.agoff~.agb{display:flex}}
+@media(max-width:1279px){.app{grid-template-columns:248px minmax(0,1fr)}.ag{position:fixed;right:0;top:0;width:min(380px,100vw);z-index:8;transform:translateX(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);box-shadow:-20px 0 40px -20px rgba(0,0,0,.45)}.ag.open{transform:none}.agb{display:flex}.ag.open~.agb{display:none}}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)}.agb{bottom:84px}}
+</style>
+<div class="app" id="app">
 <aside>
  <div class="logo"><div class="mk"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M20 4v5h-5"/></svg></div><div><b>GAMAX</b><span>Relances</span></div></div>
  <nav id="nav" role="tablist"><div id="ind"></div></nav>
@@ -72,7 +119,7 @@ aside::before{content:"";position:absolute;inset:-40% -60% auto auto;width:360px
 @keyframes pulse{from{box-shadow:0 0 0 0 rgba(255,90,54,.55)}to{box-shadow:0 0 0 14px rgba(255,90,54,0)}}
 .cb.busy::before{opacity:1;animation-duration:1.2s}
 @media(max-width:600px){.cb>svg{display:none}.cb{padding-left:10px}}
-main{max-width:1280px;margin:auto;padding:24px 28px 60px}
+main{max-width:1280px;margin:auto;padding:24px 28px 60px;container-type:inline-size}
 #gate .gate{margin:16px 28px 0;max-width:1224px;background:var(--soft);border:1px solid var(--rule);border-radius:14px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 @media(min-width:1336px){#gate .gate{margin-inline:auto}}
 @media(max-width:600px){.top,.cap,main{padding-inline:16px}#gate .gate{margin-inline:16px}}
@@ -82,7 +129,14 @@ main{max-width:1280px;margin:auto;padding:24px 28px 60px}
 <form class="cap" id="cap"><div class="cb" id="cbx"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0046ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><input id="capt" autocomplete="off" placeholder="Notez une visite ou un appel : « Visite T3 Gambetta avec M. Dupont, trouve cher, budget 250k, rappeler jeudi »"><button type="button" class="mic" id="mic" aria-label="Dicter une note"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg></button><button class="p" id="capb">OK</button></div></form>
 <main><section id="v"></section></main>
 </div>
+<section class="ag" id="ag" aria-label="Agent IA">
+ <div class="agh"><div class="orb big" aria-hidden="true"><i class="glow"></i><i class="ring r1"></i><i class="ring r2"></i><i class="ring r3"></i><i class="core"></i></div><div><b>Agent GAMAX</b><span id="ags"><i class="dot ok"></i>En ligne · aussi sur Telegram</span></div><button type="button" class="agx" id="agx" aria-label="Fermer l'agent" title="Fermer l'agent">×</button></div>
+ <div class="agk" id="agk"></div>
+ <div class="agf" id="agfeed" aria-live="polite"></div>
+ <form class="agi" id="agf"><input id="agt" autocomplete="off" placeholder="Écrivez ou dictez à votre agent…"><button type="button" class="agm" id="agmic" aria-label="Parler à l'agent" title="Parler à l'agent"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg></button><button class="p" aria-label="Envoyer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg></button></form>
+</section>
 </div>
+<button type="button" class="agb" id="agb"><span class="orb" aria-hidden="true"><i class="glow"></i><i class="ring r1"></i><i class="ring r2"></i><i class="ring r3"></i><i class="core"></i></span>Agent IA</button>
 <style>
 .enter .a{animation:up .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*55ms)}
 @keyframes up{from{opacity:0;transform:translateY(14px)}}
@@ -93,7 +147,7 @@ main{max-width:1280px;margin:auto;padding:24px 28px 60px}
 .kpi.hero .m{color:#dbe5ff}.kpi.late .num{color:var(--hot)}
 .kpi.hero::after{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.14)}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:26px;align-items:start}
-@media(max-width:1020px){.cols{grid-template-columns:minmax(0,1fr)}}
+@container (max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
 h2{font-size:19px;margin:0 0 12px;display:flex;align-items:center;gap:10px}h2 .c{font:500 13px Inter;color:var(--mute);background:var(--soft);border-radius:20px;padding:2px 9px}
 h3{font-size:16px}
 .card{background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:16px;display:grid;gap:10px;margin-bottom:12px;transition:box-shadow .2s,transform .2s,border-color .2s}
@@ -187,7 +241,10 @@ const I={
  reglages:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
  appel:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
  sms:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
- email:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/>'};
+ email:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/>',
+ mic:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/>',
+ tg:'<path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/>',
+ app:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'};
 const ic=(k,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
 const CC={appel:'#0046ff',sms:'#7a5cff',email:'#00a3a3'};
 const AVC=['#0046ff','#2f6bff','#0a2259','#5b8dff','#1d3a8a','#3f51d8'];
@@ -196,27 +253,21 @@ const ini=n=>String(n||'?').replace(/^(M\.|Mme|Mlle)\s+/,'').split(/\s+/).filter
 const av=(c,cls='')=>`<span class="av ${cls}" style="background:${avc(c.nom)}">${esc(ini(c.nom))}</span>`;
 const stp=s=>({chaud:'chaud',tiede:'tiède',froid:'froid'}[s]||s||'');
 
-let D,C={},desk=null,sample=null,base='',SEP='/',live=false,view='jour',lastView='',calMode='sem',wkStart=monday(today()),month=today().slice(0,7),openC=null,q='',busy=new Set();
+let D,C={},desk=null,sample=null,base='',SEP='/',live=false,view='jour',lastView='',calMode='sem',wkStart=monday(today()),month=today().slice(0,7),openC=null,q='',busy=new Set(),agBusy=false;
 
-function seed(){const t=today();const c=[
- {id:'ex1',nom:'M. Dupont',tel:'06 12 34 56 78',email:'dupont@exemple.fr',type:'acheteur',projet:'T3 avec extérieur',budget:'250 000 €',secteur:'Lille centre',criteres:'balcon ou terrasse, 2 chambres',statut:'chaud',ex:1},
- {id:'ex2',nom:'Mme Leroy',tel:'07 98 76 54 32',email:'leroy@exemple.fr',type:'vendeur',projet:'Vente maison 4 ch.',budget:'',secteur:'Marcq-en-Barœul',criteres:'souhaite vendre avant l\'été',statut:'tiede',ex:1},
- {id:'ex3',nom:'Karim Benali',tel:'06 55 44 33 22',email:'',type:'acheteur',projet:'Studio investissement',budget:'110 000 €',secteur:'Roubaix',criteres:'rentabilité > 6 %',statut:'froid',ex:1},
- {id:'ex4',nom:'Sophie Martin',tel:'06 21 43 65 87',email:'s.martin@exemple.fr',type:'acheteur',projet:'Maison familiale',budget:'380 000 €',secteur:'Lambersart',criteres:'jardin, proche écoles',statut:'chaud',ex:1}];
- return{contacts:c,notes:[
- {id:uid(),contactId:'ex1',date:addDays(t,-1),source:'vocal',resume:'Visite du T3 rue Gambetta. Aime la luminosité, trouve le prix élevé.',bien:'T3 rue Gambetta',objection:'prix'},
- {id:uid(),contactId:'ex2',date:addDays(t,-6),source:'texte',resume:'Estimation faite à 395 000 €. Hésite avec une autre agence.',bien:'Maison rue Nationale',objection:'concurrence'},
- {id:uid(),contactId:'ex3',date:addDays(t,-12),source:'vocal',resume:'Premier appel, veut des chiffres de rentabilité avant de visiter.',bien:'',objection:'rentabilité'},
- {id:uid(),contactId:'ex4',date:addDays(t,-2),source:'vocal',resume:'Deuxième visite de la maison avenue de l\'Hippodrome avec son mari. Très intéressés, attendent l\'accord de la banque.',bien:'Maison av. de l\'Hippodrome',objection:'financement'}],
- relances:[
- {id:uid(),contactId:'ex1',date:t,canal:'appel',objet:'Proposer une contre-offre ou un T3 similaire moins cher',statut:'a_faire'},
- {id:uid(),contactId:'ex2',date:addDays(t,-2),canal:'appel',objet:'Faire le point sur le mandat',statut:'a_faire'},
- {id:uid(),contactId:'ex4',date:t,canal:'sms',objet:'Demander où en est l\'accord bancaire',statut:'a_faire'},
- {id:uid(),contactId:'ex3',date:addDays(t,2),canal:'email',objet:'Envoyer 2 studios avec rentabilité',statut:'a_faire'},
- {id:uid(),contactId:'ex1',date:addDays(t,4),canal:'sms',objet:'Nouvelle annonce dans le secteur',statut:'a_faire'},
- {id:uid(),contactId:'ex4',date:addDays(t,5),canal:'appel',objet:'Préparer le compromis',statut:'a_faire'},
- {id:uid(),contactId:'ex2',date:addDays(t,-4),canal:'email',objet:'Envoyer l\'avis de valeur',statut:'faite'}],
- inbox:[],confirm:[],meta:{}}}
+const EX=[
+["ex1","M. Dupont","06 12 34 56 78","dupont@exemple.fr","acheteur","T3 avec extérieur","250 000 €","Lille centre","balcon ou terrasse, 2 chambres","chaud",-1,"vocal","Visite du T3 rue Gambetta. Aime la luminosité, trouve le prix élevé.","T3 rue Gambetta","prix","0a Proposer une contre-offre ou un T3 similaire moins cher|4s Nouvelle annonce dans le secteur"]];
+function agentSeed(t){return[
+ {d:t,h:new Date().toTimeString().slice(0,5),w:'ia',s:'app',x:'Bonjour, je suis votre agent GAMAX.\nAprès une visite ou un appel, dictez-moi une note ici ou sur Telegram : je range le contact et je planifie les relances.\nDemandez-moi « c\'est quoi ma journée ? » à tout moment.'}
+].map(m=>({...m,id:uid(),ex:1}))}
+function seed(){const t=today(),contacts=[],notes=[],relances=[];
+ for(const[id,nom,tel,email,type,projet,budget,secteur,criteres,statut,no,source,resume,bien,objection,rs]of EX){
+  contacts.push({id,nom,tel,email,type,projet,budget,secteur,criteres,statut,ex:1});
+  notes.push({id:uid(),contactId:id,date:addDays(t,no),source,resume,bien,objection});
+  for(const x of rs.split('|')){const m=x.match(/^(-?\d+)([ase])(!?) (.*)$/);if(!m)continue;const o=+m[1];let d=addDays(t,o);if(o>0&&pd(d).getDay()===0)d=addDays(d,1);
+   relances.push({id:uid(),contactId:id,date:d,canal:{a:'appel',s:'sms',e:'email'}[m[2]],objet:m[4],statut:o<0&&!m[3]?'faite':'a_faire'})}}
+ const agent=agentSeed(t);
+ return{contacts,notes,relances,inbox:[],confirm:[],agent,meta:{seedV:3}}}
 
 /* ---------- stockage ---------- */
 async function load(){
@@ -225,7 +276,8 @@ async function load(){
  for(const[f,set]of[['data.json',v=>D=v],['config.json',v=>C=v]]){const p=base+SEP+f;
   if(await desk.fs.exists(p)){try{set(JSON.parse(await desk.fs.readFile(p,'utf8')))}catch(e){toast('Fichier '+f+' illisible : '+e.message)}}}
  if(!D){D=seed();await save()}
- for(const k of['contacts','notes','relances','inbox','confirm'])D[k]??=[];D.meta??={};
+ for(const k of['contacts','notes','relances','inbox','confirm','agent'])D[k]??=[];D.meta??={};
+ if((D.meta.seedV|0)<3&&D.contacts.some(c=>c.ex)){const ids=new Set(D.contacts.filter(c=>c.ex).map(c=>c.id)),n=seed();D.contacts=D.contacts.filter(c=>!c.ex).concat(n.contacts);D.notes=D.notes.filter(x=>!ids.has(x.contactId)).concat(n.notes);D.relances=D.relances.filter(x=>!ids.has(x.contactId)).concat(n.relances);D.agent=D.agent.filter(m=>!m.ex).concat(n.agent);D.meta.seedV=3;await save()}
 }
 async function save(){if(!live)return;const p=base+SEP+'data.json';try{await desk.fs.writeFile(p+'.tmp',JSON.stringify(D,null,1),'utf8');await desk.fs.rename(p+'.tmp',p)}catch(e){toast('Sauvegarde impossible : '+e.message)}}
 async function saveC(){if(live)await desk.fs.writeFile(base+SEP+'config.json',JSON.stringify(C,null,1),'utf8').catch(e=>toast(e.message))}
@@ -256,13 +308,15 @@ async function onMsg(m){
   return}
  if(chat!==C.chatId)return;
  const t=m.text||'';
- if(t.startsWith('/')){await say(/^\/(jour|aujourd)/.test(t)?digestText():t.startsWith('/start')?'Déjà relié.':'Commande disponible : /jour');return}
+ if(t.startsWith('/')){await say(/^\/(jour|aujourd)/.test(t)?digestText():/^\/demain/.test(t)?planText(addDays(today(),1),addDays(today(),1),'Demain'):/^\/semaine/.test(t)?planText(today(),addDays(today(),6),'Vos 7 prochains jours'):t.startsWith('/start')?'Déjà relié.':'Commandes : /jour, /demain, /semaine. Ou demandez simplement : « c\'est quoi ma journée ? »');return}
  let txt=t||m.caption||'';const v=m.voice||m.audio;let src='texte';
  if(v){if(!C.voice){await say('Vocal reçu, mais les vocaux ne sont pas encore activés. Deux solutions :\n• appuyez sur le micro de votre clavier (pas celui de Telegram), parlez, puis envoyez : ça marche déjà ;\n• ou dans l\'app, Réglages, bouton « Activer les vocaux ».');return}
   txt=await transcribe(v.file_id);src='vocal';await say('Entendu : « '+txt+' »')}
  if(!txt.trim())return;
- if(C.ask){const ans=await answerAsk(txt);if(ans){await say(ans);return}}
- try{await say(await capture(txt,src))}catch(e){D.inbox.push({id:uid(),date:today(),texte:txt,source:src});await save();render();await say('Je n\'ai pas pu ranger cette note ('+(e.message||e.code)+'). Elle est gardée dans l\'app : onglet Aujourd\'hui, « Notes à traiter ».\n\nTexte compris :\n'+txt.slice(0,1500))}
+ logA('moi',txt,src==='vocal'?'vocal':'telegram');renderAgent();
+ const qa=askIntent(txt);if(qa){logA('ia',qa,'telegram');await save();renderAgent();await say(qa);return}
+ if(C.ask){const ans=await answerAsk(txt);if(ans){logA('ia',ans,'telegram');await save();renderAgent();await say(ans);return}}
+ try{const rep=await capture(txt,src);logA('ia',rep,'telegram');await save();renderAgent();await say(rep)}catch(e){D.inbox.push({id:uid(),date:today(),texte:txt,source:src});await save();render();await say('Je n\'ai pas pu ranger cette note ('+(e.message||e.code)+'). Elle est gardée dans l\'app : onglet Aujourd\'hui, « Notes à traiter ».\n\nTexte compris :\n'+txt.slice(0,1500))}
 }
 
 /* ---------- vocaux : Whisper sur l'ordinateur ---------- */
@@ -364,14 +418,14 @@ function recStart(){return new Promise(async(res,rej)=>{
   setTimeout(()=>{if(!ok){ch.kill().catch(()=>{});rej(new Error('le micro ne répond pas. Vérifiez l\'autorisation micro de Claude dans les réglages du système'))}},30000);
  }catch(e){rej(e)}})}
 async function startNative(){
- listen=true;micUI();$('#capt').placeholder='Je vous écoute… cliquez sur OK quand vous avez fini';
+ listen=true;micUI();
  try{nrec=await recStart()}catch(e){nrec=null;listen=false;micUI();toast('Micro : '+e.message)}
 }
 async function finishNative(){
- const r=nrec;nrec=null;listen=false;micUI();if(!r)return;const inp=$('#capt'),b=$('#capb'),bx=$('#cbx');
- inp.placeholder='Transcription en cours…';b.disabled=true;bx.classList.add('busy');
- try{const t=await speech(await r.stop());if(!t)throw new Error('rien entendu');inp.value=join(inp.value.trim(),t);b.disabled=false;bx.classList.remove('busy');$('#cap').dataset.voice='1';$('#cap').requestSubmit()}
- catch(e){b.disabled=false;bx.classList.remove('busy');inp.placeholder=PH;toast('Micro : '+e.message)}
+ const r=nrec;nrec=null;listen=false;micUI();if(!r)return;const inp=inpT(),fm=formT(),ag=micT==='ag',b=$('#capb'),bx=$('#cbx');
+ inp.placeholder='Transcription en cours…';if(ag){agBusy=true;renderAgent()}else{b.disabled=true;bx.classList.add('busy')}
+ try{const t=await speech(await r.stop());if(!t)throw new Error('rien entendu');inp.value=join(inp.value.trim(),t);agBusy=false;b.disabled=false;bx.classList.remove('busy');fm.dataset.voice='1';fm.requestSubmit()}
+ catch(e){agBusy=false;renderAgent();b.disabled=false;bx.classList.remove('busy');inp.placeholder=ag?AGPH:PH;toast('Micro : '+e.message)}
 }
 
 /* ---------- Claude ---------- */
@@ -398,7 +452,9 @@ async function capture(text,source,opt={}){
  const forced=opt.forceId?`\nL'agent a confirmé que la note concerne le contact id "${opt.forceId}" : action "maj" avec cet id.`:opt.forceCreate?`\nL'agent a confirmé qu'il s'agit d'un NOUVEAU contact : action "creer".`:'';
  const prompt=`Tu es l'assistant de relance d'un agent immobilier en France. Aujourd'hui : ${today()} (${pd(today()).toLocaleDateString('fr-FR',{weekday:'long'})}).
 Note de l'agent (${source}${source==='vocal'?', dictée vocale : les noms propres peuvent être mal orthographiés':''}) : """${text}"""
-Contacts existants : ${JSON.stringify(D.contacts.map(c=>({id:c.id,nom:c.nom,tel:c.tel,email:c.email,projet:c.projet})))}${forced}
+Contacts existants : ${JSON.stringify(D.contacts.map(c=>({id:c.id,nom:c.nom,tel:c.tel,email:c.email,projet:c.projet,statut:c.statut})))}
+Relances à faire : ${JSON.stringify(pending().map(x=>({date:x.date,client:cOf(x.contactId).nom,canal:x.canal,objet:x.objet})))}
+Dernières notes : ${JSON.stringify(D.notes.slice(-40).map(x=>({date:x.date,client:cOf(x.contactId).nom,resume:x.resume,objection:x.objection})))}${forced}
 Règles strictes, n'invente jamais rien :
 A. "ignorer" si la note ne contient aucune information exploitable sur un client (pas de client identifiable, ni visite, appel, besoin ou relance). Dans ce cas, rien d'autre.
 B. "creer" UNIQUEMENT si l'agent demande explicitement de créer ou d'ajouter un nouveau client ou contact (« nouveau client », « crée le contact », « ajoute … dans mes contacts »).
@@ -406,11 +462,13 @@ C. Sinon, le client existe déjà dans les contacts : "maj" avec contact.id = l'
 D. En cas de doute (plusieurs contacts proches, ou aucun assez proche) : "question", avec "candidats" = les ids des contacts les plus proches (3 maximum, liste vide si aucun).
 E. Ne remplis que les champs du contact dits explicitement dans la note ; laisse les autres vides. Pour "maj", laisse contact.nom vide.
 F. Relances : si l'agent donne une date (« jeudi », « dans 3 jours »), convertis-la en AAAA-MM-JJ après aujourd'hui et ne mets que celle-là. S'il décrit une visite, un appel ou un rendez-vous sans date, applique la cadence : acheteur après visite J+1, J+4, J+10 ; vendeur après estimation ou rendez-vous J+2, J+15, J+30 ; autre J+3, J+10 (pas le dimanche, décale au lundi). Sinon, aucune relance (liste vide).
+H. Si l'agent POSE UNE QUESTION (sa journée, un client, une relance, un historique, un conseil) au lieu de dicter une note : "repondre", avec "reponse" = une réponse courte, claire et utile en français, tirée uniquement des contacts, relances et notes ci-dessus (dates au format « jeudi 18 déc. »). Ne modifie rien.
 G. "sms" : seulement s'il y a des relances, un premier SMS court, chaleureux, vouvoiement, sans signature, qui reprend un détail concret de la note.
 Réponds uniquement avec ce JSON, sans texte autour :
-{"action":"maj|creer|question|ignorer","candidats":[],"contact":{"id":null,"nom":"","tel":"","email":"","type":"","projet":"","budget":"","secteur":"","criteres":"","statut":""},"note":{"resume":"","bien":"","objection":""},"relances":[{"date":"AAAA-MM-JJ","canal":"appel|sms|email","objet":""}],"sms":""}`;
+{"action":"maj|creer|question|repondre|ignorer","candidats":[],"contact":{"id":null,"nom":"","tel":"","email":"","type":"","projet":"","budget":"","secteur":"","criteres":"","statut":""},"note":{"resume":"","bien":"","objection":""},"relances":[{"date":"AAAA-MM-JJ","canal":"appel|sms|email","objet":""}],"sms":"","reponse":""}`;
  const r=await askJ(prompt);const k=r.contact||{};let act=String(r.action||'').toLowerCase();
  if(opt.forceId){act='maj';k.id=opt.forceId}else if(opt.forceCreate)act='creer';
+ if(act==='repondre'&&!opt.forceId&&!opt.forceCreate)return String(r.reponse||'Je n\'ai pas trouvé la réponse dans vos données.');
  if(act==='ignorer')return 'Je n\'ai rien trouvé à ranger dans cette note, donc je n\'ai rien modifié. Citez le client concerné, ou dites « nouveau client … » pour en créer un.';
  let c=null;
  if(act==='maj'){c=D.contacts.find(x=>x.id===k.id);if(!c)act='question'}
@@ -463,14 +521,32 @@ Réponds uniquement en JSON : {"sms":"(moins de 300 caractères)","email_objet":
 /* ---------- récap ---------- */
 const pending=()=>D.relances.filter(r=>r.statut==='a_faire');
 const cOf=id=>D.contacts.find(c=>c.id===id)||{nom:'?'};
-function digestText(){
- const l=pending().filter(r=>r.date<=today()).sort((a,b)=>a.date<b.date?-1:1);
- if(!l.length)return 'Aucune relance aujourd\'hui. Belle journée !';
- return `${l.length} relance(s) aujourd'hui :\n\n`+l.map(r=>{const c=cOf(r.contactId);return `• ${c.nom}${r.date<today()?' (en retard)':''} — ${r.canal} : ${r.objet}${c.tel?'\n  '+c.tel:''}${r.drafts?.sms?'\n  SMS : '+r.drafts.sms:''}`}).join('\n\n');
-}
+function planText(a,b,title,R,CS){const t=today();R=R||pending();CS=CS||D.contacts;const cf=id=>CS.find(c=>c.id===id)||{nom:'?'};
+ const l=R.filter(r=>r.statut==='a_faire'&&r.date<=b&&(r.date>=a||(a===t&&r.date<t))).sort((x,y)=>x.date<y.date?-1:1);
+ if(!l.length)return `${title} : aucune relance prévue. Profitez-en pour prospecter !`;
+ const late=l.filter(r=>r.date<t),by={};l.filter(r=>r.date>=t).forEach(r=>(by[r.date]??=[]).push(r));
+ const line=r=>{const c=cf(r.contactId);return `• ${c.nom} · ${r.canal} : ${r.objet}${c.tel?` (${c.tel})`:''}`};
+ let o=`${title} : ${l.length} relance${l.length>1?'s':''}${late.length&&late.length<l.length?`, dont ${late.length} en retard`:''}.`;
+ if(late.length)o+='\n\nEn retard :\n'+late.map(line).join('\n');
+ for(const[d,rs]of Object.entries(by))o+=`\n\n${a===b?'À faire':fmt(d)} :\n`+rs.map(line).join('\n');
+ const hot=[...new Set(l.map(r=>cf(r.contactId)).filter(c=>c.statut==='chaud').map(c=>c.nom))];
+ if(hot.length)o+=`\n\nPriorité : ${hot.slice(0,3).join(', ')} (clients chauds).`;
+ return o}
+function digestText(){return planText(today(),today(),'Votre journée')}
+function askIntent(txt){const n=norm(txt).replace(/[’]/g,"'");
+ const q=/\?\s*$/.test(txt)||/^(dis|donne|montre|liste|quel|quelle|quoi|qu'|c'est|cest|peux|tu |et |fais|resume|recap|rappelle[- ]moi|j'ai quoi|on a quoi|programme|planning)/.test(n);
+ if(!q)return null;
+ const topic=/(journee|programme|planning|agenda|relance|prevu|a faire|rappeler|recap|quoi faire|j'ai quoi|on a quoi|demain|semaine|retard)/.test(n);
+ if(!topic)return null;
+ if(/apres[- ]demain/.test(n)){const d=addDays(today(),2);return planText(d,d,'Après-demain')}
+ if(/demain/.test(n)){const d=addDays(today(),1);return planText(d,d,'Demain')}
+ if(/semaine/.test(n))return planText(today(),addDays(today(),6),'Vos 7 prochains jours');
+ if(/(retard)/.test(n)){const l=pending().filter(r=>r.date<today());return l.length?planText(addDays(today(),-365),addDays(today(),-1),'En retard'):'Aucune relance en retard. Bravo !'}
+ if(/(aujourd|journee|ce matin|cet apres|programme|planning|du jour)/.test(n)||!/[a-z]{3,} [a-z]{3,} [a-z]{3,}/.test(n.replace(/(dis|moi|ma|mes|les|de|du|la|le|quoi|quel|quelle|est|c'est)\b/g,'')))return planText(today(),today(),'Votre journée');
+ return null}
 async function digestCheck(){
  if(!live||!C.chatId||D.meta.lastDigest===today()||new Date().getHours()<7)return;
- D.meta.lastDigest=today();await save();await say(digestText());
+ D.meta.lastDigest=today();const dt=digestText();logA('ia',dt,'telegram');await save();renderAgent();await say(dt);
  const n=pending().filter(r=>r.date<=today()).length;
  if(n)desk.notification?.show({body:`${n} relance(s) à faire aujourd'hui`}).catch(()=>{});
 }
@@ -506,7 +582,7 @@ function vJour(){
  ${D.inbox.length?`<h2 style="margin-top:26px" ${A()}>Notes à traiter <span class="c">${D.inbox.length}</span></h2>${D.inbox.map(n=>`<div class="card" ${A()}><div>${esc(n.texte)}</div><div class="row"><button class="p" data-inbox="${n.id}">Traiter avec Claude</button><button data-inboxdel="${n.id}">Supprimer</button></div></div>`).join('')}`:''}
  <h2 style="margin-top:26px" ${A()}>Cette semaine <span class="c">${next.length}</span></h2>${next.map(card).join('')||`<div class="empty" ${A()}>Rien de prévu.</div>`}</div>
  <div class="side"><div class="box" ${A()}><h3>Contacts chauds sans relance</h3>${chauds.map(c=>`<button class="mini" data-open="${c.id}">${av(c)}<span>${esc(c.nom)}</span></button>`).join('')||'<p class="m">Aucun. Tout le monde est suivi.</p>'}</div>
- <div class="box" ${A()}><h3>Dans Telegram</h3><p class="m">Envoyez un vocal après chaque visite. Tapez <b>/jour</b> pour recevoir vos relances du jour.</p></div>
+ <div class="box" ${A()}><h3>Dans Telegram</h3><p class="m">Envoyez un vocal après chaque visite. Demandez-lui « c'est quoi ma journée ? », « et demain ? » ou tapez <b>/jour</b>.</p></div>
  ${D.contacts.some(c=>c.ex)?`<div class="box m" ${A()}>Les contacts marqués « exemple » servent de démonstration.<p><button data-clearex="1">Supprimer les exemples</button></p></div>`:''}</div></div>`}
 function ev(r,mini){const c=cOf(r.contactId);return `<button class="ev ${r.statut==='faite'?'done':''}" style="--c:${CC[r.canal]}" data-open="${r.contactId}" title="${esc(r.objet)}">${mini?esc(c.nom):`<em>${ic(r.canal,12)}${esc(r.canal)}</em><b>${esc(c.nom)}</b><small>${esc(r.objet)}</small>`}</button>`}
 function vCal(){
@@ -542,20 +618,36 @@ function vReglages(){
  const pv=!live;
  return `<h2 ${A()}>Réglages</h2><p class="m" ${A()}>Tout est enregistré sur cet ordinateur${live?`, dans <b>${esc(base)}</b>`:''}. Rien ne sort de votre ordinateur, sauf les notes envoyées à Claude pour être rangées.</p>
  <div class="step ${C.token?'ok':''}" ${A()}><span class="n">1</span><div><h3>Créer votre bot Telegram</h3><p>Dans Telegram, ouvrez <a href="https://t.me/BotFather">@BotFather</a>, envoyez <b>/newbot</b>, choisissez un nom, puis collez ici le code qu'il vous donne.</p>
-  <div class="row"><input id="tok" placeholder="123456789:AA..." value="${esc(C.token||'')}" style="max-width:420px" ${pv?'disabled':''}><button class="p" id="savetok" ${pv?'disabled':''}>Enregistrer et tester</button></div></div></div>
+  ${pv?`<p style="color:var(--hot);font-weight:500;margin:0 0 10px">${desk?.fs?'Cliquez d\'abord sur « Autoriser » dans le bandeau en haut de l\'écran : sans cet accord, l\'app ne peut pas enregistrer votre code ni parler à Telegram.':'Ce champ s\'active dans l\'app installée, après avoir cliqué sur « Autoriser ».'}</p>`:''}<div class="row"><input id="tok" placeholder="123456789:AA..." value="${esc(C.token||'')}" style="max-width:420px" ${pv?'disabled':''}><button class="p" id="savetok" ${pv?'disabled':''}>Enregistrer et tester</button></div></div></div>
  <div class="step ${C.chatId?'ok':''}" ${A()}><span class="n">2</span><div><h3>Relier votre téléphone</h3><p>${C.chatId?`Relié${C.chatName?' à <b>'+esc(C.chatName)+'</b>':''}.`:'Ouvrez votre bot dans Telegram et envoyez <b>/start</b>. L\'app doit être ouverte.'}</p>${C.chatId?'<button id="unlink">Délier</button>':''}</div></div>
  <div class="step ${C.claudeOk?'ok':''}" ${A()}><span class="n">3</span><div><h3>Activer Claude</h3><p>Claude range vos notes et rédige les messages avec votre compte Claude. Cliquez une fois pour l'autoriser.</p><button class="p" id="claudeon">${C.claudeOk?'Claude est activé · retester':'Activer Claude'}</button></div></div>
  <div class="step ${C.voice?'ok':''}" ${A()}><span class="n">4</span><div><h3>Vocaux Telegram (facultatif)</h3><p>Le plus simple : dans Telegram, appuyez sur le <b>micro de votre clavier</b>, parlez, puis envoyez. Rien à régler.<br>Pour envoyer de vrais messages vocaux, activez la transcription sur cet ordinateur : gratuit, sans compte, environ 250 Mo à télécharger une seule fois. Vos vocaux ne quittent pas l'ordinateur.</p>
   <div class="row"><button class="p" id="voiceon" ${pv?'disabled':''}>${C.voice?'Vocaux activés · retester':'Activer les vocaux'}</button><span class="m" id="vst"></span></div></div></div>
  ${live?`<p ${A()}><button id="folder">Ouvrir le dossier des données</button></p>`:''}`}
+const wide=()=>matchMedia('(min-width:1280px)').matches;
+function agPop(){const a=$('#ag');a.classList.remove('pop');a.offsetWidth;a.classList.add('pop')}
+function agOpen(on){if(on)agPop();if(wide()){$('#app').classList.toggle('agoff',!on);try{localStorage.setItem('gx-agoff',on?'':'1')}catch{}}else $('#ag').classList.toggle('open',on);if(on)setTimeout(()=>{$('#agt').focus();renderAgent()},300)}
+try{if(localStorage.getItem('gx-agoff'))document.getElementById('app').classList.add('agoff')}catch{}
+function logA(w,x,s){D.agent.push({id:uid(),d:today(),h:new Date().toTimeString().slice(0,5),w,s,x:String(x||'').slice(0,1500)});if(D.agent.length>80)D.agent=D.agent.slice(-80)}
+const SRC={vocal:['mic','Vocal transcrit'],telegram:['tg','Telegram'],app:['app','App']};
+const wave=()=>'<span class="wave">'+[5,9,14,8,12,17,7,11,15,6,10,14,7,9,12,5,8,11].map(v=>`<i style="height:${v}px"></i>`).join('')+'</span>';
+function renderAgent(){const f=$('#agfeed');if(!f)return;const ag=$('#ag');ag.classList.toggle('think',agBusy);ag.classList.toggle('hear',listen&&micT==='ag');const t=today(),y=addDays(t,-1),L=D.agent.slice(-60);let last='',h='';
+ const nw=L.length>(renderAgent.n??L.length);renderAgent.n=L.length;
+ L.forEach((m,i)=>{if(m.d!==last){last=m.d;h+=`<div class="dsep">${m.d===t?'Aujourd\'hui':m.d===y?'Hier':esc(fmt(m.d))}</div>`}
+  const s=SRC[m.s]||SRC.app;h+=`<div class="bu ${m.w==='moi'?'me':'ia'}${nw&&i===L.length-1?' nw':''}">${m.s==='vocal'?wave():''}${esc(m.x)}<small>${ic(s[0],12)}${s[1]} · ${esc(m.h)}</small></div>`});
+ if(agBusy)h+='<div class="bu ia typing nw"><span></span><span></span><span></span></div>';
+ f.innerHTML=h||'<div class="dsep">Envoyez une note pour commencer</div>';f.scrollTop=f.scrollHeight;
+ $('#agk').innerHTML=`<div><b>${D.agent.filter(m=>m.d===t&&m.w==='moi').length}</b>notes rangées aujourd'hui</div><div><b>${pending().length}</b>relances planifiées</div><div><b>${D.contacts.length}</b>contacts suivis</div>`;
+ $('#ags').innerHTML=`<i class="dot ok"></i>${live&&C.chatId?'En ligne · relié à Telegram':live&&!C.token?'En ligne · Telegram à relier':'En ligne · aussi sur Telegram'}`}
 function render(){
- if(!dict&&$('#mic'))$('#mic').classList.toggle('off',!(live&&C.voice));
+ if(!dict)for(const id of['#mic','#agmic'])$(id)?.classList.toggle('off',!(live&&C.voice));
  const fresh=view!==lastView||(view==='contacts'&&openC!==render.oc)||render.cm!==calMode;lastView=view;render.oc=openC;render.cm=calMode;ai=0;
  nav();const h=new Date().getHours();$('#hello').textContent=h<18?'Bonjour':'Bonsoir';
  $('#dte').textContent=pd(today()).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
  const v=$('#v');v.classList.remove('enter');v.innerHTML=view==='jour'?vJour():view==='cal'?vCal():view==='contacts'?vContacts():vReglages();
  if(fresh){v.offsetWidth;v.classList.add('enter');countUp()}
  if(view==='contacts'&&!openC&&q){const i=$('#q');i.focus();i.setSelectionRange(q.length,q.length)}
+ renderAgent();
 }
 function countUp(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;document.querySelectorAll('.num[data-n]').forEach(e=>{const n=+e.dataset.n;if(!n)return;const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/700);e.textContent=Math.round(n*(1-(1-k)**3));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),3200)}
@@ -577,19 +669,22 @@ document.addEventListener('click',async e=>{
  if(d.ext)return openExt(d.ext);
  if(d.wk){wkStart=d.wk==='0'?monday(today()):addDays(wkStart,7*d.wk);lastView='';return render()}
  if(d.mo){if(d.mo==='0')month=today().slice(0,7);else{const[y,m]=month.split('-').map(Number);month=ymd(new Date(y,m-1+Number(d.mo),1)).slice(0,7)}lastView='';return render()}
- if(d.clearex){const ids=D.contacts.filter(c=>c.ex).map(c=>c.id);D.contacts=D.contacts.filter(c=>!c.ex);D.notes=D.notes.filter(n=>!ids.includes(n.contactId));D.relances=D.relances.filter(r=>!ids.includes(r.contactId));await save();lastView='';render();return}
+ if(d.clearex){const ids=D.contacts.filter(c=>c.ex).map(c=>c.id);D.contacts=D.contacts.filter(c=>!c.ex);D.notes=D.notes.filter(n=>!ids.includes(n.contactId));D.relances=D.relances.filter(r=>!ids.includes(r.contactId));D.agent=D.agent.filter(m=>!m.ex);await save();lastView='';render();return}
  if(d.inbox){const n=D.inbox.find(x=>x.id===d.inbox);b.disabled=true;try{const msg=await capture(n.texte,n.source);D.inbox=D.inbox.filter(x=>x.id!==n.id);await save();render();toast(msg.split('\n')[0])}catch(err){b.disabled=false;toast('Claude : '+(err.message||err.code))}return}
  if(d.cf){const cf=D.confirm.find(x=>x.id===d.cf);if(!cf)return;b.disabled=true;try{const msg=await resolveConfirm(cf,d.cc);render();toast(msg.split('\n')[0])}catch(err){D.confirm.push(cf);await save();render();toast('Claude : '+(err.message||err.code))}return}
  if(d.inboxdel){D.inbox=D.inbox.filter(x=>x.id!==d.inboxdel);await save();render();return}
  switch(b.id){
   case'back':return go('contacts');
+  case'agb':agOpen(true);return;
+  case'agx':agOpen(false);return;
   case'newc':{const c={id:uid(),nom:'Nouveau contact',type:'acheteur',statut:'tiede',cree:today()};D.contacts.push(c);await save();return go('contacts',c.id)}
   case'delc':{const c=D.contacts.find(x=>x.id===openC);if(!c._del){c._del=1;return render()}D.contacts=D.contacts.filter(x=>x.id!==c.id);D.relances=D.relances.filter(r=>r.contactId!==c.id);D.notes=D.notes.filter(n=>n.contactId!==c.id);await save();return go('contacts')}
   case'savetok':{const t=$('#tok').value.trim();if(!/^\d+:[\w-]+$/.test(t))return toast('Ce code ne ressemble pas à un code BotFather');C.token=t;C.offset=0;await saveC();const r=await tg('getMe',{});if(r.ok){toast('Bot @'+r.result.username+' prêt. Envoyez-lui /start.');status('ok','Bot prêt','Envoyez /start au bot')}else{toast('Telegram refuse ce code');status('err','Code refusé','Vérifiez le code BotFather')}return render()}
   case'voiceon':return activateVoice(b);
-  case'mic':{if(!dict){if(nrec)return finishNative();if(live&&C.voice)return startNative();toast(live?'Pour dicter ici, activez d\'abord les vocaux : Réglages, étape 4.':'Micro indisponible ici : utilisez la dictée de votre clavier ou Telegram.');return}
-   if(!listen){micBase=$('#capt').value.trim();micFinal='';listen=true;dict.start().catch(err=>{listen=false;micUI();toast(err?.code==='not_granted'?'Micro refusé : vous pouvez toujours écrire':'Micro indisponible')});micUI()}
-   else $('#cap').requestSubmit();
+  case'agmic':case'mic':{const k=b.id==='agmic'?'ag':'cap';if((listen||nrec)&&micT!==k)return toast('Un enregistrement est déjà en cours');micT=k;
+   if(!dict){if(nrec)return finishNative();if(live&&C.voice)return startNative();toast(live?'Pour dicter ici, activez d\'abord les vocaux : Réglages, étape 4.':'Micro indisponible ici : utilisez la dictée de votre clavier ou Telegram.');return}
+   if(!listen){micBase=inpT().value.trim();micFinal='';listen=true;dict.start().catch(err=>{listen=false;micUI();toast(err?.code==='not_granted'?'Micro refusé : vous pouvez toujours écrire':'Micro indisponible')});micUI()}
+   else formT().requestSubmit();
    return}
   case'unlink':C.chatId=null;C.chatName='';await saveC();return render();
   case'claudeon':{if(!sample)return toast('Claude n\'est pas disponible ici');b.disabled=true;try{await sample('Réponds seulement : OK',{modelTier:'quick'});C.claudeOk=1;await saveC();toast('Claude est activé')}catch(err){toast(err.code==='not_granted'?'Autorisation refusée':'Claude : '+(err.message||err.code))}return render()}
@@ -598,12 +693,18 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('submit',async e=>{
  e.preventDefault();const f=e.target;
- if(f.id==='cap'){const b=$('#capb'),bx=$('#cbx'),inp=$('#capt');if(nrec)return finishNative();if(b.disabled)return;
-  const wasVoice=listen||f.dataset.voice==='1';delete f.dataset.voice;if(listen&&dict){listen=false;micUI();b.disabled=true;stopping=true;await dict.stop().catch(()=>{});stopping=false;inp.value=join(micBase,micFinal)||inp.value}
+ if(f.id==='cap'){const b=$('#capb'),bx=$('#cbx'),inp=$('#capt');if(nrec&&micT==='cap')return finishNative();if(b.disabled)return;
+  const mine=listen&&micT==='cap',wasVoice=mine||f.dataset.voice==='1';delete f.dataset.voice;if(mine&&dict){listen=false;micUI();b.disabled=true;stopping=true;await dict.stop().catch(()=>{});stopping=false;inp.value=join(micBase,micFinal)||inp.value}
   const t=inp.value.trim();if(!t){b.disabled=false;return}
   inp.value='';inp.placeholder='Claude range votre note…';b.disabled=true;b.textContent='…';bx.classList.add('busy');
-  try{const msg=await capture(t,wasVoice?'vocal':'texte');toast(msg.split('\n')[0])}catch(err){inp.value=t;toast('Claude : '+(err.message||err.code))}
+  try{logA('moi',t,wasVoice?'vocal':'app');const msg=await capture(t,wasVoice?'vocal':'texte');logA('ia',msg,'app');await save();renderAgent();toast(msg.split('\n')[0])}catch(err){inp.value=t;toast('Claude : '+(err.message||err.code))}
   b.disabled=false;b.textContent='OK';bx.classList.remove('busy');inp.placeholder=PH;return}
+ if(f.id==='agf'){const i=$('#agt');if(nrec&&micT==='ag')return finishNative();if(agBusy)return;
+  const mine=listen&&micT==='ag',wasVoice=mine||f.dataset.voice==='1';delete f.dataset.voice;
+  if(mine&&dict){listen=false;micUI();stopping=true;await dict.stop().catch(()=>{});stopping=false;i.value=join(micBase,micFinal)||i.value}
+  const t=i.value.trim();if(!t)return;i.value='';logA('moi',t,wasVoice?'vocal':'app');agBusy=true;renderAgent();let rep;
+  try{rep=askIntent(t)||(C.ask&&await answerAsk(t))||await capture(t,wasVoice?'vocal':'texte')}catch(err){rep='Je n\'ai pas pu traiter cette note : '+(err.message||err.code)}
+  agBusy=false;logA('ia',rep,'app');await save();render();return}
  if(f.id==='fiche'){const c=D.contacts.find(x=>x.id===openC);for(const[k]of F)c[k]=f.elements[k].value.trim();delete c._del;delete c.ex;await save();render();toast('Fiche enregistrée');return}
  if(f.id==='addr'){D.relances.push({id:uid(),contactId:openC,date:f.elements.date.value,canal:f.elements.canal.value,objet:f.elements.objet.value.trim(),statut:'a_faire'});await save();render();toast('Relance ajoutée')}
 });
@@ -620,15 +721,18 @@ async function goLive(){
  if(C.token)status('','Connexion…','Telegram');
  loop();
 }
-let dict=null,listen=false,stopping=false,micBase='',micFinal='';const PH=$('#capt').placeholder;
-function micUI(){const m=$('#mic');m.classList.toggle('on',listen);m.setAttribute('aria-label',listen?'Arrêter et ranger la note':'Dicter une note');$('#capt').placeholder=listen?'Je vous écoute… puis cliquez sur OK':PH}
+let dict=null,listen=false,stopping=false,micBase='',micFinal='',micT='cap';const PH=$('#capt').placeholder,AGPH=$('#agt').placeholder;
+const inpT=()=>micT==='ag'?$('#agt'):$('#capt'),formT=()=>micT==='ag'?$('#agf'):$('#cap');
+function micUI(){for(const[id,k]of[['#mic','cap'],['#agmic','ag']]){const m=$(id),on=listen&&micT===k;m.classList.toggle('on',on);m.setAttribute('aria-label',on?'Arrêter et envoyer':k==='ag'?'Parler à l\'agent':'Dicter une note')}
+$('#ag').classList.toggle('hear',listen&&micT==='ag');
+ $('#capt').placeholder=listen&&micT==='cap'?'Je vous écoute… puis cliquez sur OK':PH;$('#agt').placeholder=listen&&micT==='ag'?'Je vous écoute… cliquez sur le micro ou Envoyer':AGPH}
 const join=(...a)=>a.filter(Boolean).join(' ');
 claude.use('dictation').then(d=>{if(!d){render();return}dict=d;
- d.onPartial(({text})=>{if(listen)$('#capt').value=join(micBase,micFinal,text)});
- d.onFinal(({text})=>{if(!listen&&!stopping)return;micFinal=join(micFinal,text);$('#capt').value=join(micBase,micFinal)});
+ d.onPartial(({text})=>{if(listen)inpT().value=join(micBase,micFinal,text)});
+ d.onFinal(({text})=>{if(!listen&&!stopping)return;micFinal=join(micFinal,text);inpT().value=join(micBase,micFinal)});
  d.onState(({state})=>{if(state!=='listening'&&listen){listen=false;micUI()}});
 }).catch(()=>{});
-D=seed();render();
+D=seed();render();agPop();
 (async()=>{
  const[dk,sp]=await Promise.all([claude.use('desktop').catch(()=>null),claude.use('sample').catch(()=>null)]);
  desk=dk;sample=sp;
