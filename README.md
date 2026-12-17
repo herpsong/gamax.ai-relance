@@ -81,6 +81,8 @@ Après une visite ou un appel, envoyez un vocal ou un texte au bot :
 
 Le bot répond avec le contact, les relances prévues et un SMS déjà rédigé. Chaque jour, à la première ouverture de l'app après 7 h, vous recevez le récap de vos relances sur Telegram. Tapez `/jour` pour le revoir.
 
+**Posez-lui vos questions**, sur Telegram ou dans le panneau **Agent IA** à droite de l'app (au clavier ou au micro) : « C'est quoi ma journée ? », « Et demain ? », « Ma semaine ? », « Quand dois-je rappeler M. Dupont ? ». Commandes rapides : `/jour`, `/demain`, `/semaine`.
+
 Dans l'app, onglet **Aujourd'hui**, bouton **Rédiger les messages** : Claude propose un SMS, un email et 3 points pour l'appel, à partir de tout l'historique du contact.
 
 ## Bon à savoir
@@ -88,7 +90,7 @@ Dans l'app, onglet **Aujourd'hui**, bouton **Rédiger les messages** : Claude pr
 - **L'ordinateur doit être allumé avec l'app ouverte** pour que le bot réponde. Si l'app est fermée, Telegram garde vos messages environ 24 heures et l'app les traite à la réouverture.
 - **Vos données restent chez vous** : contacts, notes et relances sont dans le dossier `GamaxRelances` de votre ordinateur. Les vocaux sont transcrits sur votre ordinateur, puis effacés. Seul le texte de vos notes est envoyé à Claude pour être rangé.
 - **Rien n'est envoyé à vos clients sans vous** : l'app prépare les messages, c'est vous qui les envoyez.
-- Les contacts marqués « exemple » servent à découvrir l'app. Supprimez-les depuis l'onglet **Aujourd'hui**.
+- Le contact marqué « exemple » sert à découvrir l'app. Supprimez-le depuis l'onglet **Aujourd'hui**.
 
 ## Un problème ?
 
